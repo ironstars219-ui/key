@@ -47,11 +47,13 @@ key/
 ├── docs/
 │   ├── architecture.md
 │   ├── design.md               # правила дизайна
+│   ├── testing.md              # результаты тестирования
 │   ├── wireframes/             # каркасы страниц 01–06
-│   └── screens/                # готовые экраны 01–06
-├── client/                     # React + Vite (разработка впереди)
-└── server/
-    └── .env.example           # пример настроек без секретов
+│   ├── screens/                # экраны из Google Stitch 01–06
+│   └── app-screens/            # скриншоты готового сайта
+├── client/                     # React + Vite
+├── server/                     # Express + Prisma (src/, prisma/, tests/)
+└── e2e/demo.py                 # сценарий демонстрации в браузере
 ```
 
 Основной поток серверной обработки: **routes → controllers → services → database (Prisma → PostgreSQL)**.
@@ -61,17 +63,17 @@ key/
 Готовы серверная часть (`server/`) и клиент (`client/`, React + Vite).
 
 1. Установить Node.js (LTS) и PostgreSQL, создать пустую базу `key_workshop`.
-2. Скопировать `server/.env.example` в `server/.env` и поправить `DATABASE_URL`, `JWT_SECRET`, `SEED_ADMIN_PASSWORD`.
+2. Скопировать `server/.env.example` в `server/.env` и поправить `DATABASE_URL`, `TEST_DATABASE_URL`, `JWT_SECRET`, `SEED_ADMIN_PASSWORD`.
 3. Выполнить в папке `server/`:
 
 ```bash
 npm install
-npx prisma migrate dev --name init   # создаст таблицы
+npx prisma migrate deploy            # создаст таблицы по готовой миграции
 npm run db:seed                      # администратор и 4 услуги
 npm run dev                          # сервер на http://localhost:5000
 ```
 
-Проверка: `GET http://localhost:5000/api/health` вернёт `{"status":"ok"}`. Вход: `POST /api/auth/login` с логином и паролем из `.env` (SEED_ADMIN_...). Тесты без базы данных: `npm test`.
+Проверка: `GET http://localhost:5000/api/health` вернёт `{"status":"ok"}`. Вход: `POST /api/auth/login` с логином и паролем из `.env` (SEED_ADMIN_...). Тесты: `npm test` (без базы) и `npm run test:api` (27 сценариев T-01…T-27 на отдельной базе `TEST_DATABASE_URL`). Результаты и сценарий проверки в браузере — в [`docs/testing.md`](docs/testing.md).
 
 Клиент запускается во втором окне терминала:
 
@@ -90,28 +92,30 @@ npm run dev   # сайт на http://localhost:5173, запросы /api ухо�
 - Роли: `ADMIN` (администратор), `EMPLOYEE` (сотрудник). Регистрации через сайт нет.
 - Пароли на сервере хранятся только как хеши (bcrypt).
 - Во всех защищённых HTTP-запросах используется Bearer JWT; роль и `isActive` проверяются на сервере.
-- Токен планируется хранить в `sessionStorage` на время работы вкладки; выход очищает токен на клиенте. В производственной системе необходимо учитывать риск XSS и использовать HTTPS.
+- Токен хранится в `sessionStorage` на время работы вкладки; выход очищает токен на клиенте. В производственной системе необходимо учитывать риск XSS и использовать HTTPS.
 - `.env`, пароли, секреты, `node_modules/` и сборки в Git не добавляются.
 - Для демонстрации используются вымышленные персональные данные.
 
 ## Порядок реализации
 
-1. Создать React/Vite и Node/Express приложения, настроить их взаимодействие.
-2. Спроектировать и создать модели PostgreSQL/Prisma и миграции.
-3. Реализовать вход, проверку JWT и роли.
-4. Реализовать клиентов, каталог услуг, управление сотрудниками.
-5. Реализовать обычный и быстрый заказ, расчёт стоимости, сохранение цен.
-6. Реализовать статусы, оплату, **запрет неоплаченной выдачи**, журнал событий.
-7. Добавить интерфейс списков, поиска, карточек, статистики; провести тесты из архитектуры.
+Все этапы из `architecture.md`, раздел 11, выполнены:
+
+1. ✅ React/Vite и Node/Express приложения, прокси `/api` в разработке.
+2. ✅ Модели PostgreSQL/Prisma, миграция, seed.
+3. ✅ Вход, проверка JWT и ролей.
+4. ✅ Клиенты, каталог услуг, управление сотрудниками.
+5. ✅ Обычный и быстрый заказ, расчёт стоимости на сервере, сохранение цен.
+6. ✅ Статусы, оплата, **запрет неоплаченной выдачи**, журнал событий, переделка.
+7. ✅ Списки, поиск, фильтры, карточки, статистика; тесты T-01…T-27 и сценарий демонстрации ([docs/testing.md](docs/testing.md)).
 
 ## О Git и отправке на GitHub
 
 Если репозиторий уже создан и связан с GitHub, из его корня:
 
 ```bash
-git status
-git add README.md .gitignore docs/architecture.md server/.env.example
-git commit -m "docs: update key workshop architecture and setup"
+git status          # проверить, что .env и node_modules не попали в список
+git add .
+git commit -m "описание изменений"
 git push
 ```
 

@@ -4,6 +4,7 @@ import { createClient, listClients } from '../api/clients.api.js';
 import { useLoad } from '../utils/useLoad.js';
 import Pagination from '../components/Pagination.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import { formatPhone } from '../utils/formatPhone.js';
 
 export default function ClientsPage() {
   const [search, setSearch] = useState('');
@@ -45,7 +46,7 @@ export default function ClientsPage() {
           <table>
             <thead><tr><th>Имя</th><th>Телефон</th><th></th></tr></thead>
             <tbody>{data.items.map((c) => (
-              <tr key={c.id}><td><Link to={`/clients/${c.id}`}>{c.fullName}</Link></td><td className="num">{c.phone}</td>
+              <tr key={c.id}><td><Link to={`/clients/${c.id}`}>{c.fullName}</Link></td><td className="num">{formatPhone(c.phone)}</td>
                 <td className="right"><Link to={`/orders/new`} className="small">Новый заказ</Link></td></tr>
             ))}</tbody>
           </table>

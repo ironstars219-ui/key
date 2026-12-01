@@ -1,14 +1,15 @@
 import { prisma } from '../database/prisma.js';
 import { notFound } from '../utils/AppError.js';
+import { phoneSearchDigits } from '../utils/phone.js';
 
 const SHOW = { id: true, fullName: true, phone: true };
 
 export async function list({ search, skip, take, page, pageSize }) {
   let where = {};
   if (search) {
-    const digits = search.replace(/\D/g, '');
+    const digits = phoneSearchDigits(search);
     const or = [{ fullName: { contains: search, mode: 'insensitive' } }];
-    // поиск по телефону: берём только цифры, чтобы «701 123» нашло +77011234567
+    // поиск по телефону: «701 123» и «8 701 123-45-67» находят +77011234567
     if (digits) or.push({ phone: { contains: digits } });
     where = { OR: or };
   }

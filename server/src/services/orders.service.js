@@ -1,5 +1,6 @@
 import { prisma } from '../database/prisma.js';
 import { AppError, badRequest, conflict, forbidden, notFound } from '../utils/AppError.js';
+import { phoneSearchDigits } from '../utils/phone.js';
 import { dateToString, isOverdue, startOfLocalDay, startOfNextLocalDay, todayInWorkshop } from '../utils/dates.js';
 
 const MAX_INT = 2147483647;
@@ -134,12 +135,12 @@ export async function list(filters, paging) {
     where.status = { in: ['NEW', 'IN_PROGRESS', 'READY'] };
   }
   if (filters.search) {
-    const digits = filters.search.replace(/\D/g, '');
     const or = [{ client: { fullName: { contains: filters.search, mode: 'insensitive' } } }];
-    if (digits) {
-      or.push({ client: { phone: { contains: digits } } });
-      if (/^\d+$/.test(digits) && Number(digits) <= MAX_INT) or.push({ id: Number(digits) });
-    }
+    const phone = phoneSearchDigits(filters.search);
+    if (phone) or.push({ client: { phone: { contains: phone } } });
+    // номер заказа: «105» или «№ 105»
+    const no = filters.search.match(/^№?\s*(\d{1,9})$/);
+    if (no) or.push({ id: Number(no[1]) });
     where.AND = [{ OR: or }];
   }
 

@@ -11,7 +11,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "node prisma/seed.js",
     "db:studio": "prisma studio",
-    "test": "node --test"
+    "test": "node --test tests/utils.test.js",
+    "test:api": "node tests/run-api.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

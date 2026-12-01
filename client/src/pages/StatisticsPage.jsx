@@ -6,6 +6,8 @@ import { monthStartString, todayString } from '../utils/formatDate.js';
 import { formatPrice } from '../utils/formatPrice.js';
 import { STATUS_LABELS } from '../utils/statusLabels.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import { plural, ORDERS } from '../utils/plural.js';
+import DateInput from '../components/DateInput.jsx';
 
 const BAR = { NEW: '#2563eb', IN_PROGRESS: '#f59e0b', READY: '#10b981', ISSUED: '#475569', CANCELLED: '#f43f5e' };
 const addDays = (s, n) => new Date(new Date(s + 'T00:00:00Z').getTime() + n * 864e5).toISOString().slice(0, 10);
@@ -25,12 +27,12 @@ export default function StatisticsPage() {
       <form className="card" onSubmit={(e) => { e.preventDefault(); setPeriod(form); }}>
         <div className="card-title">Период</div>
         <div className="filters">
-          <div className="field"><label htmlFor="f">С</label><input id="f" type="date" className="input" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} /></div>
-          <div className="field"><label htmlFor="t">По</label><input id="t" type="date" className="input" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} /></div>
+          <div className="field"><label htmlFor="f">С</label><DateInput id="f" value={form.from} onChange={(v) => setForm((x) => ({ ...x, from: v }))} /></div>
+          <div className="field"><label htmlFor="t">По</label><DateInput id="t" value={form.to} onChange={(v) => setForm((x) => ({ ...x, to: v }))} /></div>
           <button type="button" className="btn sm" onClick={() => quick(todayString())}>Сегодня</button>
           <button type="button" className="btn sm" onClick={() => quick(addDays(todayString(), -6))}>Неделя</button>
           <button type="button" className="btn sm" onClick={() => quick(monthStartString())}>Месяц</button>
-          <button className="btn primary" style={{ marginLeft: 'auto' }}>Показать</button>
+          <button className="btn primary" style={{ marginLeft: 'auto' }} disabled={!form.from || !form.to}>Показать</button>
         </div>
       </form>
 
@@ -55,7 +57,7 @@ export default function StatisticsPage() {
                   return (
                     <tr key={s}>
                       <td><span className={`badge st-${s}`}>{STATUS_LABELS[s]}</span></td>
-                      <td className="num"><b>{n}</b> <span className="muted small">{n === 1 ? 'заказ' : 'заказов'}</span></td>
+                      <td className="num"><b>{n}</b> <span className="muted small">{plural(n, ORDERS)}</span></td>
                       <td><div className="row"><div className="bar" style={{ flex: 1 }}><i style={{ width: `${pct}%`, background: BAR[s] }} /></div><span className="small muted" style={{ width: 36, textAlign: 'right' }}>{pct}%</span></div></td>
                       <td className="right"><Link to={`/orders?status=${s}&dateFrom=${data.period.from}&dateTo=${data.period.to}`}>→</Link></td>
                     </tr>

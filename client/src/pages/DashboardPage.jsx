@@ -7,6 +7,7 @@ import { longToday, todayString } from '../utils/formatDate.js';
 import { formatPrice } from '../utils/formatPrice.js';
 import OrderTable from '../components/OrderTable.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import { plural, ORDERS } from '../utils/plural.js';
 
 // Счётчики берём из total обычного списка заказов: pageSize=1 — сами заказы не нужны
 const count = (params) => listOrders({ ...params, pageSize: 1 }).then((r) => r.total);
@@ -53,7 +54,7 @@ export default function DashboardPage() {
 
       {isAdmin && today && (
         <div className="admin-strip">
-          <span><span className="badge st-ISSUED">ТОЛЬКО АДМИН</span>&nbsp; оплачено сегодня — <b>{today.paidOrders} {today.paidOrders === 1 ? 'заказ' : 'заказов'}, {formatPrice(today.revenuePaid)}</b></span>
+          <span><span className="badge st-ISSUED">ТОЛЬКО АДМИН</span>&nbsp; оплачено сегодня — <b>{today.paidOrders} {plural(today.paidOrders, ORDERS)}, {formatPrice(today.revenuePaid)}</b></span>
           <Link to="/stats">Открыть статистику →</Link>
         </div>
       )}

@@ -6,6 +6,7 @@ import { useLoad } from '../utils/useLoad.js';
 import OrderTable from '../components/OrderTable.jsx';
 import Pagination from '../components/Pagination.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import { formatPhone } from '../utils/formatPhone.js';
 
 export default function ClientDetailsPage() {
   const { id } = useParams();
@@ -36,8 +37,8 @@ export default function ClientDetailsPage() {
           </form>
         ) : (
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <dl className="kv cols2" style={{ margin: 0 }}><div><dt>Телефон</dt><dd style={{ margin: 0 }}>{c.phone}</dd></div><div><dt>Заказов</dt><dd style={{ margin: 0 }}>{c.ordersCount}</dd></div></dl>
-            <button className="btn" onClick={() => setEdit({ fullName: c.fullName, phone: c.phone })}>Изменить данные</button>
+            <dl className="kv cols2" style={{ margin: 0 }}><div><dt>Телефон</dt><dd style={{ margin: 0 }}>{formatPhone(c.phone)}</dd></div><div><dt>Заказов</dt><dd style={{ margin: 0 }}>{c.ordersCount}</dd></div></dl>
+            <button className="btn" onClick={() => setEdit({ fullName: c.fullName, phone: formatPhone(c.phone) })}>Изменить данные</button>
           </div>
         )}
         {saveError && <div style={{ marginTop: 12 }}><ErrorMessage error={saveError} /></div>}

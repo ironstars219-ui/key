@@ -5,12 +5,13 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useLoad } from '../utils/useLoad.js';
 import { formatDate, formatDateTime } from '../utils/formatDate.js';
 import { formatPrice } from '../utils/formatPrice.js';
-import { EVENT_LABELS, STATUS_LABELS, PAYMENT_LABELS } from '../utils/statusLabels.js';
+import { EVENT_LABELS, STATUS_LABELS } from '../utils/statusLabels.js';
 import OrderStatusBadge from '../components/OrderStatusBadge.jsx';
 import PaymentStatusBadge from '../components/PaymentStatusBadge.jsx';
 import PriceText from '../components/PriceText.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import { formatPhone } from '../utils/formatPhone.js';
 
 // следующий статус и подпись кнопки
 const NEXT = {
@@ -23,7 +24,7 @@ function eventText(e) {
   if (e.type === 'STATUS_CHANGED') {
     return `Статус изменён на «${STATUS_LABELS[e.newValue]}»` + (e.comment ? `. Причина: ${e.comment}` : '');
   }
-  if (e.type === 'PAYMENT_CHANGED') return `Оплата: ${PAYMENT_LABELS[e.newValue].toLowerCase()}`;
+  if (e.type === 'PAYMENT_CHANGED') return e.newValue === 'PAID' ? 'Оплата отмечена' : 'Отметка оплаты снята';
   return e.comment ? `${EVENT_LABELS[e.type]}. ${e.comment}` : EVENT_LABELS[e.type];
 }
 
@@ -76,7 +77,7 @@ export default function OrderDetailsPage() {
             <div className="card-title">Информация о заказе</div>
             <dl className="kv cols2" style={{ margin: 0 }}>
               <div><dt>Клиент</dt><dd>{o.client ? <Link to={`/clients/${o.client.id}`}>{o.client.fullName} →</Link> : <span className="no-client">Без карточки клиента</span>}</dd></div>
-              <div><dt>Телефон</dt><dd>{o.client?.phone ?? '—'}</dd></div>
+              <div><dt>Телефон</dt><dd>{o.client ? formatPhone(o.client.phone) : '—'}</dd></div>
               <div><dt>Оформил</dt><dd>{o.createdBy.fullName}</dd></div>
               <div><dt>Исполнитель</dt><dd>{o.assignee?.fullName ?? 'Не назначен'}</dd></div>
               <div><dt>Создан</dt><dd>{formatDateTime(o.createdAt)}</dd></div>
@@ -196,7 +197,7 @@ function ReworkDialog({ order, onClose, onDone }) {
         <div className="dialog-body stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <span className="small muted">Клиент</span>
-            <b>{order.client ? `${order.client.fullName} ${order.client.phone}` : 'Без карточки клиента'}</b>
+            <b>{order.client ? `${order.client.fullName} · ${formatPhone(order.client.phone)}` : 'Без карточки клиента'}</b>
           </div>
           <div className="card flush">
             <table>

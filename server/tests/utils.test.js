@@ -66,3 +66,10 @@ test('клиент: имя и телефон обязательны', () => {
   });
   assert.throws(() => createClientInput({ fullName: '', phone: '8 701 123-45-67' }));
 });
+
+test('поиск по телефону понимает номер с восьмёркой', async () => {
+  const { phoneSearchDigits } = await import('../src/utils/phone.js');
+  assert.equal(phoneSearchDigits('8 701 123-45-67'), '77011234567');
+  assert.equal(phoneSearchDigits('701 123'), '701123');
+  assert.equal(phoneSearchDigits('Ержан 3'), '');
+});

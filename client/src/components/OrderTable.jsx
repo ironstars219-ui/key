@@ -3,6 +3,7 @@ import OrderStatusBadge from './OrderStatusBadge.jsx';
 import PaymentStatusBadge from './PaymentStatusBadge.jsx';
 import PriceText from './PriceText.jsx';
 import { formatDate, formatDateTime } from '../utils/formatDate.js';
+import { formatPhone } from '../utils/formatPhone.js';
 
 // Таблица заказов. compact — короткий вариант для главной (без колонки срока)
 export default function OrderTable({ orders, compact = false }) {
@@ -24,7 +25,7 @@ export default function OrderTable({ orders, compact = false }) {
               {o.client ? (
                 <>
                   <div>{o.client.fullName}</div>
-                  {!compact && <div className="phone">{o.client.phone}</div>}
+                  {!compact && <div className="phone">{formatPhone(o.client.phone)}</div>}
                 </>
               ) : <span className="no-client">Без карточки клиента</span>}
             </td>

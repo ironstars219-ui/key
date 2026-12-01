@@ -5,6 +5,7 @@ import { STATUS_LABELS, PAYMENT_LABELS } from '../utils/statusLabels.js';
 import OrderTable from '../components/OrderTable.jsx';
 import Pagination from '../components/Pagination.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import DateInput from '../components/DateInput.jsx';
 
 // Фильтры лежат в адресной строке: на страницу можно перейти по ссылке (главная, статистика)
 export default function OrdersPage() {
@@ -54,11 +55,11 @@ export default function OrdersPage() {
           </div>
           <div className="field">
             <label htmlFor="df">Создан с</label>
-            <input id="df" type="date" className="input" value={f.dateFrom} onChange={(e) => set('dateFrom', e.target.value)} />
+            <DateInput id="df" value={f.dateFrom} onChange={(v) => set('dateFrom', v)} />
           </div>
           <div className="field">
             <label htmlFor="dt">по</label>
-            <input id="dt" type="date" className="input" value={f.dateTo} onChange={(e) => set('dateTo', e.target.value)} />
+            <DateInput id="dt" value={f.dateTo} onChange={(v) => set('dateTo', v)} />
           </div>
           <button className="btn quiet" onClick={() => setSp({})}>Сбросить</button>
         </div>

@@ -7,9 +7,10 @@ import { listUsers } from '../api/users.api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLoad } from '../utils/useLoad.js';
 import { formatPrice } from '../utils/formatPrice.js';
-import { todayString } from '../utils/formatDate.js';
 import ErrorMessage from './ErrorMessage.jsx';
 import PriceText from './PriceText.jsx';
+import { formatPhone } from '../utils/formatPhone.js';
+import DateInput from './DateInput.jsx';
 
 // initial: заказ из GET /orders/:id (при редактировании) или null
 export default function OrderForm({ initial, submitLabel, onSubmit, onCancel, allowClientChange = true }) {
@@ -90,7 +91,7 @@ export default function OrderForm({ initial, submitLabel, onSubmit, onCancel, al
             <p className="muted" style={{ margin: 0 }}>Заказ оформится без карточки клиента.</p>
           ) : client ? (
             <div className="picked">
-              <span><b>{client.fullName}</b> <span className="muted">· {client.phone}</span></span>
+              <span><b>{client.fullName}</b> <span className="muted">· {formatPhone(client.phone)}</span></span>
               {allowClientChange && <button type="button" className="btn quiet sm" onClick={() => setClient(null)}>Выбрать другого</button>}
             </div>
           ) : (
@@ -99,7 +100,7 @@ export default function OrderForm({ initial, submitLabel, onSubmit, onCancel, al
               <input id="cs" className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Например, Ержан или 701 123" />
               {found.map((c) => (
                 <div key={c.id} className="picked" style={{ marginTop: 8, cursor: 'pointer' }} onClick={() => setClient(c)}>
-                  <span><b>{c.fullName}</b> <span className="muted">· {c.phone}</span></span>
+                  <span><b>{c.fullName}</b> <span className="muted">· {formatPhone(c.phone)}</span></span>
                   <span className="small">Выбрать</span>
                 </div>
               ))}
@@ -136,7 +137,7 @@ export default function OrderForm({ initial, submitLabel, onSubmit, onCancel, al
           <div className="cols2">
             <div className="field">
               <label htmlFor="due">Срок готовности</label>
-              <input id="due" type="date" className="input" min={initial ? undefined : todayString()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <DateInput id="due" value={dueDate} onChange={setDueDate} />
               <div className="hint">Только дата, без времени</div>
             </div>
             <div className="field">

@@ -7,7 +7,8 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 // не больше 10 попыток входа за 15 минут с одного адреса
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  // в автотестах входов много, поэтому там лимит больше
+  limit: process.env.NODE_ENV === 'test' ? 1000 : 10,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res) =>
